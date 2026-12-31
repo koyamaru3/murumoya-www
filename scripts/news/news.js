@@ -2,9 +2,11 @@
 function initNews() {
   const items = [
     {date: "2027年1月", content: "ミルモでポン！フィンガーパペット", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponyubiningyou/"},
+    {date: "2026年12月26日", content: "ミルモでポン！Crepe Party フェア in アニメイト", link: "https://www.animate.co.jp/gratte/54495/"},
+    {date: "2026年12月", content: "ミルモでポン！ ぬいぐるみ巾着", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponkinchaku/"},
     {date: "2026年12月", content: "ミルモでポン！ぬいぐるみスマホチャーム", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponsmahocharm/"},
-    {date: "2026年11月", content: "ミルモでポン！ぬいぐるみボールチェーン", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponnuiballchain/"},
-    {date: "2026年10月31日", content: "ミルモでポン！ぺたもりしーるリフィル", link: "https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770083330000"},
+//    {date: "2026年11月", content: "ミルモでポン！ぬいぐるみボールチェーン", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponnuiballchain/"},
+//    {date: "2026年10月31日", content: "ミルモでポン！ぺたもりしーるリフィル", link: "https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770083330000"},
 //    {date: "2026年10月", content: "ミルモでポン！ぬいぐるみポーチ", link: "https://tokyo-yumeya.co.jp/goods/mirumodeponnuipouch/"},
 //    {date: "2026年10月26日", content: "ミルモでポン！愛蔵版3巻", link: "https://www.shogakukan.co.jp/books/09873641"},
 //    {date: "2026年10月26日", content: "ミルモでポン！愛蔵版2巻", link: "https://www.shogakukan.co.jp/books/09873640"},
