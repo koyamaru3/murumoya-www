@@ -310,12 +310,13 @@ async function loadArchiveIndex() {
       a.className = "archiveMonth";
       a.href = `?month=${encodeURIComponent(`${year}${month}`)}`;
       a.textContent = `${month}月`;
-      a.addEventListener("click", (e) => {
+      a.addEventListener("click", async (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         const ym = `${year}${month}`;
         history.pushState(null, "", `?month=${encodeURIComponent(ym)}`);
-        loadEntries(ym);
+        await loadEntries(ym);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
       li.appendChild(a);
       if (idx < months.length - 1) {
