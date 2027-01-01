@@ -195,9 +195,17 @@ function renderEntryCard(entry, initialComments) {
         message,
         createdAt: serverTimestamp()
       });
-      await updateDoc(doc(db, "entries", entry.id), { commentsCount: increment(1) });
+
+      // 管理者以外で拒否されても投稿自体は成功扱いにする
+      try {
+        await updateDoc(doc(db, "entries", entry.id), { commentsCount: increment(1) });
+      } catch (countErr) {
+        console.warn("commentsCount 更新はスキップされました:", countErr);
+      }
     } catch (err) {
       console.error("コメント投稿エラー:", err);
+      commentsCache = commentsCache.filter((c) => c.id !== tempId);
+      renderCommentsBox(commentBox, commentsCache);
       alert("コメントの投稿に失敗しました。");
     } finally {
       submitBtn.disabled = false;
