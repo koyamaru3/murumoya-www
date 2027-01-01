@@ -79,17 +79,23 @@ body {
   background-color: #ffffff;
   text-align: left;
   padding: 8px 12px;
-  margin-bottom: 8px;
+  margin: 6px 0 8px;
 }
 
 .diaryCommentMessage ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 20px;
+}
+
+.diaryCommentMessage li {
+  color: #641900;
+  margin-bottom: 6px;
 }
 
 .diaryCommentMessage li div {
-  margin: 2px 0 8px 12px;
+  margin: 2px 0 4px 16px;
   color: #3a75af;
+  word-break: break-word;
 }
 
 .diaryCommentForm {

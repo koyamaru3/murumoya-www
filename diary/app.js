@@ -60,10 +60,26 @@ function formatDateLabel(entry) {
   return `■${entry.dateLabel || entry.dateKey}${timePart} ${escapeHtml(entry.title || "")}`;
 }
 
+function formatCommentDate(c) {
+  if (c.dateText) return String(c.dateText);
+  if (c.createdAt?.toDate) {
+    const d = c.createdAt.toDate();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  return "";
+}
+
 async function loadComments(entryId) {
-  const q = query(collection(db, "entries", entryId, "comments"), orderBy("createdAt", "asc"));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await getDocs(collection(db, "entries", entryId, "comments"));
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+  return list.sort((a, b) => {
+    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.parse(a.dateText || "") || 0;
+    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.parse(b.dateText || "") || 0;
+    if (ta !== tb) return ta - tb;
+    return String(a.id).localeCompare(String(b.id));
+  });
 }
 
 function renderEntryCard(entry, comments) {
@@ -76,8 +92,11 @@ function renderEntryCard(entry, comments) {
 
   const commentsHtml = comments.length
     ? `<div class="diaryCommentMessage"><ul>${comments.map((c) => {
-        const dt = c.createdAt?.toDate ? c.createdAt.toDate().toLocaleString("ja-JP") : (c.dateText || "");
-        return `<li>${escapeHtml(c.name)} (${escapeHtml(dt)})<div>${escapeHtml(c.message).replace(/\r?\n/g, "<br>")}</div></li>`;
+        const name = escapeHtml(decodeEntities(c.name || "名無し"));
+        const dt = escapeHtml(formatCommentDate(c));
+        const msg = escapeHtml(decodeEntities(c.message || "")).replace(/\r?\n/g, "<br>");
+        const meta = dt ? `${name}(${dt})` : name;
+        return `<li>${meta}<div>${msg}</div></li>`;
       }).join("")}</ul></div>`
     : "";
 
