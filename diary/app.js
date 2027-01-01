@@ -22,6 +22,21 @@ const btnCreate = document.getElementById("btnCreate");
 
 let currentUser = null;
 
+function decodeEntities(str = "") {
+  return String(str)
+    // 壊れた &#12316;& や &#12316; を先に補正
+    .replace(/&#12316;&?/g, "〜")
+    .replace(/&#x301c;&?/gi, "〜")
+    // その他の数値文字参照・基本エンティティを復元
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 function escapeHtml(str = "") {
   return str.replace(/[&<>"']/g, (m) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -29,7 +44,8 @@ function escapeHtml(str = "") {
 }
 
 function formatBody(entry) {
-  let html = escapeHtml(entry.bodyText || "").replace(/\r?\n/g, "<br>");
+  const normalized = decodeEntities(entry.bodyText || "");
+  let html = escapeHtml(normalized).replace(/\r?\n/g, "<br>");
   if (entry.autoLink !== false) {
     html = html.replace(
       /(https?:\/\/[^\s<]+)/g,
