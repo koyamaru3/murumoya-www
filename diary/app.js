@@ -25,8 +25,8 @@ let currentUser = null;
 function decodeEntities(str = "") {
   return String(str)
     // 壊れた &#12316;& や &#12316; を先に補正
-    .replace(/&#12316;&?/g, "〜")
-    .replace(/&#x301c;&?/gi, "〜")
+    .replace(/&#12316;/g, "〜")
+    .replace(/&#x301c;/gi, "〜")
     // その他の数値文字参照・基本エンティティを復元
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
