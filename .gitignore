@@ -4,5 +4,3 @@
 node_modules/  # 依存関係フォルダ
 .DS_Store      # OS生成ファイル
 .env           # 環境変数（秘密情報）
-diary/serviceAccountKey.json
-diary/node_modules/
