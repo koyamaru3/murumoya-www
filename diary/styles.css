@@ -2,6 +2,7 @@ body {
   margin: 0;
   padding: 0 8px 32px;
   background: #fff7e6;
+  background-image: url("./images/background.png");
   color: #641900;
   font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
 }
@@ -170,4 +171,16 @@ body {
 
 .archiveMonth {
   margin-right: 0.75em;
+}
+
+#toTop {
+    float: right;
+    width: 64px;
+    height: 64px;
+}
+
+#toTop a img {
+	width: 100%;
+    vertical-align: text-bottom;
+    border-style: none;
 }
