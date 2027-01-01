@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import {
-  getFirestore, collection, query, orderBy, limit, where, getDocs,
+  getFirestore, collection, query, orderBy, limit, where, getDocs, onSnapshot,
   addDoc, serverTimestamp, doc, updateDoc, increment, deleteDoc
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 import {
@@ -67,7 +67,29 @@ function formatCommentDate(c) {
     const pad = (n) => String(n).padStart(2, "0");
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
-  return "";
+  // serverTimestamp() 確定前（ローカル反映直後）のフォールバック
+  if (c.localDate instanceof Date) {
+    const d = c.localDate;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  return "たった今";
+}
+
+function renderCommentsBox(boxEl, comments) {
+  if (!comments.length) {
+    boxEl.innerHTML = "";
+    boxEl.style.display = "none";
+    return;
+  }
+  boxEl.style.display = "block";
+  boxEl.innerHTML = `<ul>${comments.map((c) => {
+    const name = escapeHtml(decodeEntities(c.name || "名無し"));
+    const dt = escapeHtml(formatCommentDate(c));
+    const msg = escapeHtml(decodeEntities(c.message || "")).replace(/\r?\n/g, "<br>");
+    const meta = dt ? `${name}(${dt})` : name;
+    return `<li>${meta}<div>${msg}</div></li>`;
+  }).join("")}</ul>`;
 }
 
 async function loadComments(entryId) {
@@ -82,22 +104,12 @@ async function loadComments(entryId) {
   });
 }
 
-function renderEntryCard(entry, comments) {
+function renderEntryCard(entry, initialComments) {
   const article = document.createElement("section");
   article.className = "diaryArea";
 
   const imgHtml = entry.imageUrl
     ? `<div class="diaryImage"><a href="${escapeHtml(entry.imageUrl)}" target="_blank" rel="noopener"><img src="${escapeHtml(entry.thumbUrl || entry.imageUrl)}" style="max-width:${Number(entry.fitSize) || 200}px;" alt="${escapeHtml(entry.title || "")}"></a></div>`
-    : "";
-
-  const commentsHtml = comments.length
-    ? `<div class="diaryCommentMessage"><ul>${comments.map((c) => {
-        const name = escapeHtml(decodeEntities(c.name || "名無し"));
-        const dt = escapeHtml(formatCommentDate(c));
-        const msg = escapeHtml(decodeEntities(c.message || "")).replace(/\r?\n/g, "<br>");
-        const meta = dt ? `${name}(${dt})` : name;
-        return `<li>${meta}<div>${msg}</div></li>`;
-      }).join("")}</ul></div>`
     : "";
 
   const adminActions = currentUser
@@ -132,26 +144,64 @@ function renderEntryCard(entry, comments) {
     </div>
     <div class="diaryComment">
       コメント（Sendで投稿してね）
-      ${commentsHtml}
+      <div class="diaryCommentMessage"></div>
       ${commentFormHtml}
     </div>
   `;
 
+  const commentBox = article.querySelector(".diaryCommentMessage");
+  let commentsCache = [...initialComments];
+  renderCommentsBox(commentBox, commentsCache);
+
+  // コメントのリアルタイム購読
+  const commentsCol = collection(db, "entries", entry.id, "comments");
+  onSnapshot(commentsCol, (snap) => {
+    commentsCache = snap.docs
+      .map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          localDate: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
+        };
+      })
+      .sort((a, b) => {
+        const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (Date.parse(a.dateText || "") || a.localDate.getTime());
+        const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (Date.parse(b.dateText || "") || b.localDate.getTime());
+        if (ta !== tb) return ta - tb;
+        return String(a.id).localeCompare(String(b.id));
+      });
+    renderCommentsBox(commentBox, commentsCache);
+  });
+
+  // コメント送信（即時反映＋Firestore保存）
   article.querySelector(".comment-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const name = form.name.value.trim();
     const message = form.message.value.trim();
     if (!name || !message) return;
 
-    await addDoc(collection(db, "entries", entry.id, "comments"), {
-      name,
-      message,
-      createdAt: serverTimestamp()
-    });
-    await updateDoc(doc(db, "entries", entry.id), { commentsCount: increment(1) });
-    form.reset();
-    await loadEntries(new URLSearchParams(location.search).get("month"));
+    submitBtn.disabled = true;
+    try {
+      const tempId = `temp_${Date.now()}`;
+      commentsCache = [...commentsCache, { id: tempId, name, message, localDate: new Date() }];
+      renderCommentsBox(commentBox, commentsCache);
+      form.reset();
+
+      await addDoc(commentsCol, {
+        name,
+        message,
+        createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(db, "entries", entry.id), { commentsCount: increment(1) });
+    } catch (err) {
+      console.error("コメント投稿エラー:", err);
+      alert("コメントの投稿に失敗しました。");
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 
   article.querySelector(".btn-delete-entry")?.addEventListener("click", async (e) => {
