@@ -1,0 +1,8 @@
+# コメント
+*.log          # 拡張子指定
+/build/        # ルート直下のbuildフォルダだけ除外
+node_modules/  # 依存関係フォルダ
+.DS_Store      # OS生成ファイル
+.env           # 環境変数（秘密情報）
+diary/serviceAccountKey.json
+diary/node_modules/

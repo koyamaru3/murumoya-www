@@ -1,0 +1,23 @@
+{
+  "name": "diary",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "iconv-lite": "^1.1.0",
+    "jwks-rsa": "^4.1.0"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.4": true,
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true
+  },
+  "type": "commonjs"
+}

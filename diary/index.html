@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ムルモ屋本舗：日記</title>
+  <link rel="icon" type="image/gif" href="/favicon.ico">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="header">
+    <div id="toTop"><a href="https://www.murumoya.com/"><img src="./images/toTop.png" alt="トップページへ"></a></div>
+    <div id="diaryHeader"><img src="./images/diaryHeader.png" alt="日記"></div>
+  </div>
+
+  <div class="toolbar">
+    <div id="navLinks">
+      <button type="button" class="button" id="btnLatest">最新</button>
+      <span id="monthFilterLabel"></span>
+    </div>
+    <div id="adminBar">
+      <span id="authStatus">ゲスト閲覧中</span>
+      <button type="button" class="button" id="btnLogin">管理者ログイン</button>
+      <button type="button" class="button" id="btnLogout" style="display:none;">ログアウト</button>
+      <a class="button" id="btnCreate" href="./editor.html" style="display:none;text-decoration:none;">記事作成</a>
+    </div>
+  </div>
+
+  <main id="entriesContainer">読み込み中...</main>
+
+  <section class="archiveBox">
+    <strong>過去ログ</strong>
+    <ul id="archiveList" class="oldLog"></ul>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
