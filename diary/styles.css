@@ -140,3 +140,34 @@ body {
   padding: 10px;
   margin: 12px 0;
 }
+
+.archiveBox {
+  max-width: 720px;
+  margin: 24px auto 0;
+  background: #fee9d1;
+  padding: 12px;
+  border: 1px solid #f4b783;
+}
+
+.oldLog {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.oldLog li {
+  line-height: 1.75;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.archiveYear {
+  display: inline-block;
+  min-width: 4.5em;
+  margin-right: 0.6em;
+  font-weight: normal;
+}
+
+.archiveMonth {
+  margin-right: 0.75em;
+}

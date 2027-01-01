@@ -152,18 +152,52 @@ async function loadEntries(month = null) {
 }
 
 async function loadArchiveIndex() {
-  const snap = await getDocs(query(collection(db, "entries"), orderBy("yearMonth", "desc")));
-  const months = new Set();
+  const snap = await getDocs(collection(db, "entries"));
+  const yearMap = new Map(); // year -> Set<month>
+
   snap.forEach((d) => {
-    const ym = d.data().yearMonth;
-    if (ym) months.add(ym);
+    const ym = String(d.data().yearMonth || "");
+    if (!/^\d{6}$/.test(ym)) return;
+    const year = ym.slice(0, 4);
+    const month = ym.slice(4, 6);
+    if (!yearMap.has(year)) {
+      yearMap.set(year, new Set());
+    }
+    yearMap.get(year).add(month);
   });
+
+  const years = [...yearMap.keys()].sort((a, b) => a.localeCompare(b));
   archiveList.innerHTML = "";
-  [...months].forEach((ym) => {
+
+  for (const year of years) {
+    const months = [...yearMap.get(year)].sort((a, b) => a.localeCompare(b));
     const li = document.createElement("li");
-    li.innerHTML = `<a href="?month=${encodeURIComponent(ym)}">${ym.slice(0, 4)}年${ym.slice(4, 6)}月</a>`;
+
+    const yearSpan = document.createElement("span");
+    yearSpan.className = "archiveYear";
+    yearSpan.textContent = `${year}年`;
+    li.appendChild(yearSpan);
+
+    months.forEach((month, idx) => {
+      const a = document.createElement("a");
+      a.className = "archiveMonth";
+      a.href = `?month=${encodeURIComponent(`${year}${month}`)}`;
+      a.textContent = `${month}月`;
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const ym = `${year}${month}`;
+        history.pushState(null, "", `?month=${encodeURIComponent(ym)}`);
+        loadEntries(ym);
+      });
+      li.appendChild(a);
+      if (idx < months.length - 1) {
+        li.appendChild(document.createTextNode(" "));
+      }
+    });
+
     archiveList.appendChild(li);
-  });
+  }
 }
 
 btnLogin.addEventListener("click", async () => {
