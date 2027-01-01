@@ -1,0 +1,142 @@
+body {
+  margin: 0;
+  padding: 0 8px 32px;
+  background: #fff7e6;
+  color: #641900;
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+}
+
+#header {
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+
+#diaryHeader {
+  max-width: 300px;
+}
+
+#diaryHeader img {
+  width: 100%;
+  display: block;
+}
+
+.toolbar {
+  max-width: 720px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.diaryArea {
+  max-width: 720px;
+  min-width: 320px;
+  margin: 0 auto 18px;
+}
+
+.diaryTitle {
+  background-color: #f4b783;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 6px 10px;
+}
+
+.diaryBody {
+  background-color: #ffffff;
+  padding: 10px;
+  border: 1px solid #f4b783;
+}
+
+.diaryBody::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.diaryImage {
+  float: left;
+  margin: 0 16px 8px 0;
+}
+
+.diaryImage img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.diaryComment {
+  background-color: #bceea6;
+  border: 4px solid #bceea6;
+  padding-top: 6px;
+  text-align: center;
+}
+
+.diaryCommentMessage {
+  background-color: #ffffff;
+  text-align: left;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.diaryCommentMessage ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.diaryCommentMessage li div {
+  margin: 2px 0 8px 12px;
+  color: #3a75af;
+}
+
+.diaryCommentForm {
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  padding: 0 8px 8px;
+  font-size: 13px;
+}
+
+.diaryCommentFormLeft {
+  width: 30%;
+}
+
+.diaryCommentFormRight {
+  width: 70%;
+}
+
+.diaryCommentFormButton {
+  text-align: right;
+  padding: 0 8px 6px;
+}
+
+.button {
+  color: #641900;
+  background-color: #fefcb4;
+  padding: 6px 12px;
+  border: 1px solid #d9c878;
+  cursor: pointer;
+}
+
+.archiveBox {
+  max-width: 720px;
+  margin: 24px auto 0;
+  background: #fee9d1;
+  padding: 12px;
+  border: 1px solid #f4b783;
+}
+
+.oldLog {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.previewBox {
+  border: 2px dashed #f4b783;
+  background: #fffdf9;
+  padding: 10px;
+  margin: 12px 0;
+}

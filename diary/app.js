@@ -1,0 +1,191 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {
+  getFirestore, collection, query, orderBy, limit, where, getDocs,
+  addDoc, serverTimestamp, doc, updateDoc, increment, deleteDoc
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const container = document.getElementById("entriesContainer");
+const archiveList = document.getElementById("archiveList");
+const monthFilterLabel = document.getElementById("monthFilterLabel");
+const authStatus = document.getElementById("authStatus");
+const btnLogin = document.getElementById("btnLogin");
+const btnLogout = document.getElementById("btnLogout");
+const btnCreate = document.getElementById("btnCreate");
+
+let currentUser = null;
+
+function escapeHtml(str = "") {
+  return str.replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function formatBody(entry) {
+  let html = escapeHtml(entry.bodyText || "").replace(/\r?\n/g, "<br>");
+  if (entry.autoLink !== false) {
+    html = html.replace(
+      /(https?:\/\/[^\s<]+)/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+  }
+  return html;
+}
+
+function formatDateLabel(entry) {
+  const timePart = entry.showTime && entry.timeStr ? ` ${entry.timeStr}` : "";
+  return `■${entry.dateLabel || entry.dateKey}${timePart} ${escapeHtml(entry.title || "")}`;
+}
+
+async function loadComments(entryId) {
+  const q = query(collection(db, "entries", entryId, "comments"), orderBy("createdAt", "asc"));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+function renderEntryCard(entry, comments) {
+  const article = document.createElement("section");
+  article.className = "diaryArea";
+
+  const imgHtml = entry.imageUrl
+    ? `<div class="diaryImage"><a href="${escapeHtml(entry.imageUrl)}" target="_blank" rel="noopener"><img src="${escapeHtml(entry.thumbUrl || entry.imageUrl)}" style="max-width:${Number(entry.fitSize) || 200}px;" alt="${escapeHtml(entry.title || "")}"></a></div>`
+    : "";
+
+  const commentsHtml = comments.length
+    ? `<div class="diaryCommentMessage"><ul>${comments.map((c) => {
+        const dt = c.createdAt?.toDate ? c.createdAt.toDate().toLocaleString("ja-JP") : (c.dateText || "");
+        return `<li>${escapeHtml(c.name)} (${escapeHtml(dt)})<div>${escapeHtml(c.message).replace(/\r?\n/g, "<br>")}</div></li>`;
+      }).join("")}</ul></div>`
+    : "";
+
+  const adminActions = currentUser
+    ? `<div style="text-align:right;margin-top:6px;">
+         <a class="button" href="./editor.html?id=${encodeURIComponent(entry.id)}" style="text-decoration:none;">記事編集</a>
+         <button type="button" class="button btn-delete-entry" data-id="${entry.id}">削除</button>
+       </div>`
+    : "";
+
+  const commentFormHtml = entry.commentEnabled !== false
+    ? `<form class="comment-form" data-id="${entry.id}">
+         <div class="diaryCommentForm">
+           <div class="diaryCommentFormLeft">
+             Name<br><input type="text" name="name" maxlength="50" required style="width:100%;">
+           </div>
+           <div class="diaryCommentFormRight">
+             Message<br><input type="text" name="message" maxlength="1024" required style="width:100%;">
+           </div>
+         </div>
+         <div class="diaryCommentFormButton">
+           <button type="submit" class="button">Send</button>
+         </div>
+       </form>`
+    : "";
+
+  article.innerHTML = `
+    <div class="diaryTitle">${formatDateLabel(entry)}</div>
+    <div class="diaryBody">
+      ${imgHtml}
+      <div>${formatBody(entry)}</div>
+      ${adminActions}
+    </div>
+    <div class="diaryComment">
+      コメント（Sendで投稿してね）
+      ${commentsHtml}
+      ${commentFormHtml}
+    </div>
+  `;
+
+  article.querySelector(".comment-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const name = form.name.value.trim();
+    const message = form.message.value.trim();
+    if (!name || !message) return;
+
+    await addDoc(collection(db, "entries", entry.id, "comments"), {
+      name,
+      message,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, "entries", entry.id), { commentsCount: increment(1) });
+    form.reset();
+    await loadEntries(new URLSearchParams(location.search).get("month"));
+  });
+
+  article.querySelector(".btn-delete-entry")?.addEventListener("click", async (e) => {
+    if (!confirm("この記事を削除しますか？")) return;
+    await deleteDoc(doc(db, "entries", e.currentTarget.dataset.id));
+    await loadEntries(new URLSearchParams(location.search).get("month"));
+  });
+
+  return article;
+}
+
+async function loadEntries(month = null) {
+  container.innerHTML = "読み込み中...";
+  const baseCol = collection(db, "entries");
+  const q = month
+    ? query(baseCol, where("yearMonth", "==", month), orderBy("dateKey", "desc"))
+    : query(baseCol, orderBy("dateKey", "desc"), limit(5));
+
+  monthFilterLabel.textContent = month ? ` / 表示中: ${month}` : " / 最新5件";
+
+  const snap = await getDocs(q);
+  container.innerHTML = "";
+  if (snap.empty) {
+    container.textContent = "記事がありません。";
+    return;
+  }
+
+  for (const d of snap.docs) {
+    const entry = { id: d.id, ...d.data() };
+    const comments = await loadComments(entry.id);
+    container.appendChild(renderEntryCard(entry, comments));
+  }
+}
+
+async function loadArchiveIndex() {
+  const snap = await getDocs(query(collection(db, "entries"), orderBy("yearMonth", "desc")));
+  const months = new Set();
+  snap.forEach((d) => {
+    const ym = d.data().yearMonth;
+    if (ym) months.add(ym);
+  });
+  archiveList.innerHTML = "";
+  [...months].forEach((ym) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="?month=${encodeURIComponent(ym)}">${ym.slice(0, 4)}年${ym.slice(4, 6)}月</a>`;
+    archiveList.appendChild(li);
+  });
+}
+
+btnLogin.addEventListener("click", async () => {
+  const email = prompt("管理者メールアドレス");
+  const password = prompt("パスワード");
+  if (!email || !password) return;
+  await signInWithEmailAndPassword(auth, email, password);
+});
+
+btnLogout.addEventListener("click", () => signOut(auth));
+document.getElementById("btnLatest").addEventListener("click", () => {
+  history.pushState(null, "", "./index.html");
+  loadEntries(null);
+});
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  authStatus.textContent = user ? `管理者: ${user.email}` : "ゲスト閲覧中";
+  btnLogin.style.display = user ? "none" : "inline-block";
+  btnLogout.style.display = user ? "inline-block" : "none";
+  btnCreate.style.display = user ? "inline-block" : "none";
+  await loadEntries(new URLSearchParams(location.search).get("month"));
+});
+
+loadArchiveIndex();

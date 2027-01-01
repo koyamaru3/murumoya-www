@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>記事作成／編集</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="diaryArea">
+    <div class="diaryTitle">記事作成／編集</div>
+    <form id="editorForm" class="diaryBody">
+      <p>
+        日付：
+        <input type="date" id="dateInput" required>
+        <label><input type="checkbox" id="showTime" checked> 時刻の表示</label>
+        <input type="time" id="timeInput">
+      </p>
+      <p>
+        タイトル：<br>
+        <input type="text" id="titleInput" style="width:100%;">
+      </p>
+      <p>
+        本文：<br>
+        <textarea id="bodyInput" rows="10" style="width:100%;"></textarea>
+      </p>
+      <p>
+        <label><input type="checkbox" id="autoLink" checked> URL自動リンク</label>
+        <label><input type="checkbox" id="commentEnabled" checked> コメント受付</label>
+        表示サイズ：<input type="number" id="fitSize" value="200" style="width:70px;">px
+        <label><input type="checkbox" id="fitEnabled" checked> fit</label>
+      </p>
+      <hr>
+      <p>
+        画像ファイル（長辺1024px超は自動縮小）：<br>
+        <input type="file" id="imageFile" accept="image/jpeg,image/png,image/gif,image/webp">
+      </p>
+      <div id="previewArea" class="previewBox" style="display:none;"></div>
+      <p style="text-align:center;">
+        <button type="button" class="button" id="btnPreview">確認</button>
+        <button type="submit" class="button" id="btnSubmit">書込</button>
+        <a class="button" href="./index.html" style="text-decoration:none;">一覧へ戻る</a>
+      </p>
+    </form>
+  </div>
+  <script type="module" src="./editor.js"></script>
+</body>
+</html>
