@@ -29,8 +29,11 @@ let existingImagePath = "";
 
 // 初期日時（JST）
 const now = new Date();
-dateInput.value = now.toISOString().slice(0, 10);
-timeInput.value = now.toTimeString().slice(0, 5);
+const pad = (n) => String(n).padStart(2, "0");
+const localDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+dateInput.value = localDate;
+timeInput.value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
 /**
  * 長辺が1024pxを超える画像をCanvasで縮小する（GIFはアニメーション保持のため除外）
