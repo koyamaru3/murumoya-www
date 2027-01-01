@@ -190,3 +190,151 @@ body {
     vertical-align: text-bottom;
     border-style: none;
 }
+
+input[type=text] {
+    width: 100%;
+	font-size:120%;
+	padding:5px;
+    margin-bottom: 12px;
+    color: #35a63e;
+}
+
+input[type=text]:focus {
+    background-color: #FEFCB4;
+    outline: none;
+    border: 1px solid #ff0000;
+}
+
+input[type=password] {
+    width: 100%;
+	font-size:120%;
+	padding:5px;
+    margin-bottom: 12px;
+    color: #35a63e;
+}
+input[type=password]:focus {
+    background-color: #FEFCB4;
+    outline: none;
+    border: 1px solid #ff0000;
+}
+
+input[type=checkbox] {
+    width: 30px;
+    height: 30px;
+    vertical-align: middle;
+}
+
+input[type=radio] {
+	-webkit-transform: scale(2.0);
+	transform: scale(2.0);
+    vertical-align: middle;
+    margin-right: 12px;
+}
+
+input[type=button] {
+    font-weight: bold;
+	font-size: 14px;
+	color: #000000;
+	padding: 8px 20px;
+    background: linear-gradient(
+		to bottom,
+		#ffffff 0%,
+		#e6dbc8 50%,
+		#d4c09f 50%,
+		#d4c09f 90%,
+		#3b2f1a);
+	background: -moz-linear-gradient(
+		top,
+		#ffffff 0%,
+		#e6dbc8 50%,
+		#d4c09f 50%,
+		#d4c09f 90%,
+		#3b2f1a);
+	background: -webkit-gradient(
+		linear, left top, left bottom,
+		from(#ffffff),
+		color-stop(0.50, #e6dbc8),
+		color-stop(0.50, #d4c09f),
+		color-stop(0.90, #d4c09f),
+		to(#3b2f1a));
+	-moz-border-radius: 10px;
+	-webkit-border-radius: 10px;
+	border-radius: 10px;
+	border: 2px solid #000000;
+	-moz-box-shadow:
+		1px 1px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+	-webkit-box-shadow:
+		1px 1px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+	box-shadow:
+		1px 1px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+	text-shadow:
+		0px 1px 0px rgba(255,255,255,1),
+		0px 1px 0px rgba(255,255,255,0.3);
+}
+
+input[type=button]:hover {
+    padding: 8px 20px;
+    background-color: #ffb529;
+    background: linear-gradient(
+		to bottom,
+		#ffffff 0%,
+		#ffb529 50%,
+		#ea9800 50%,
+		#c78200 90%,
+		#603f00);
+	background: -moz-linear-gradient(
+		top,
+		#ffffff 0%,
+		#ffb529 50%,
+		#ea9800 50%,
+		#c78200 90%,
+		#603f00);
+	background: -webkit-gradient(
+		linear, left top, left bottom,
+		from(#ffffff),
+		color-stop(0.50, #ffb529),
+		color-stop(0.50, #ea9800),
+		color-stop(0.90, #c78200),
+		to(#603f00));
+    -webkit-box-shadow:inset 0px 0px 3px #fff;
+    -moz-box-shadow:inset 0px 0px 3px #fff;
+    box-shadow:inset 0px 0px 3px #fff;
+}
+
+input[type=button]:active {
+position: relative;
+    top: 1px;
+    background: linear-gradient(
+		to bottom,
+		#ffb529 0%,
+		#f0a619 50%,
+		#ea9800 50%,
+		#c78200 90%,
+		#603f00);
+	background: -moz-linear-gradient(
+		top,
+		#ffb529 0%,
+		#f0a619 50%,
+		#ea9800 50%,
+		#c78200 90%,
+		#603f00);
+	background: -webkit-gradient(
+		linear, left top, left bottom,
+		from(#ffb529),
+		color-stop(0.50, #f0a619),
+		color-stop(0.50, #ea9800),
+		color-stop(0.90, #c78200),
+		to(#603f00));
+	-webkit-box-shadow:
+		1px -2px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+	-moz-box-shadow:
+		1px -2px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+	box-shadow:
+		1px -2px 0px rgba(191,177,151,1),
+		inset 0px 0px 5px rgba(255,255,255,0.6);
+}
