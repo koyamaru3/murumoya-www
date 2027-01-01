@@ -76,7 +76,7 @@ function formatCommentDate(c) {
   return "たった今";
 }
 
-function renderCommentsBox(boxEl, comments) {
+function renderCommentsBox(boxEl, comments, entryId) {
   if (!comments.length) {
     boxEl.innerHTML = "";
     boxEl.style.display = "none";
@@ -88,7 +88,11 @@ function renderCommentsBox(boxEl, comments) {
     const dt = escapeHtml(formatCommentDate(c));
     const msg = escapeHtml(decodeEntities(c.message || "")).replace(/\r?\n/g, "<br>");
     const meta = dt ? `${name}(${dt})` : name;
-    return `<li>${meta}<div>${msg}</div></li>`;
+    const isRealDoc = c.id && !String(c.id).startsWith("temp_");
+    const delBtn = (currentUser && isRealDoc)
+      ? ` <button type="button" class="button btn-delete-comment" data-entry-id="${escapeHtml(entryId)}" data-comment-id="${escapeHtml(c.id)}" style="padding:1px 6px;font-size:11px;margin-left:6px;">削除</button>`
+      : "";
+    return `<li>${meta}${delBtn}<div>${msg}</div></li>`;
   }).join("")}</ul>`;
 }
 
@@ -151,7 +155,37 @@ function renderEntryCard(entry, initialComments) {
 
   const commentBox = article.querySelector(".diaryCommentMessage");
   let commentsCache = [...initialComments];
-  renderCommentsBox(commentBox, commentsCache);
+  // 初期描画と onSnapshot 内
+  renderCommentsBox(commentBox, commentsCache, entry.id);
+
+  // コメント削除（管理者のみ）
+  commentBox.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".btn-delete-comment");
+    if (!btn) return;
+    if (!currentUser) {
+      alert("管理者ログインが必要です。");
+      return;
+    }
+    if (!confirm("このコメントを削除しますか？")) return;
+
+    const targetEntryId = btn.dataset.entryId;
+    const targetCommentId = btn.dataset.commentId;
+    btn.disabled = true;
+
+    try {
+      await deleteDoc(doc(db, "entries", targetEntryId, "comments", targetCommentId));
+      // commentsCount を使っている場合は任意で減算（失敗しても致命的ではないため別扱い）
+      try {
+        await updateDoc(doc(db, "entries", targetEntryId), { commentsCount: increment(-1) });
+      } catch (countErr) {
+        console.warn("commentsCount 減算はスキップされました:", countErr);
+      }
+    } catch (err) {
+      console.error("コメント削除エラー:", err);
+      alert("コメントの削除に失敗しました。");
+      btn.disabled = false;
+    }
+  });
 
   // コメントのリアルタイム購読
   const commentsCol = collection(db, "entries", entry.id, "comments");
@@ -171,7 +205,7 @@ function renderEntryCard(entry, initialComments) {
         if (ta !== tb) return ta - tb;
         return String(a.id).localeCompare(String(b.id));
       });
-    renderCommentsBox(commentBox, commentsCache);
+    renderCommentsBox(commentBox, commentsCache, entry.id);
   });
 
   // コメント送信（即時反映＋Firestore保存）
@@ -187,7 +221,7 @@ function renderEntryCard(entry, initialComments) {
     try {
       const tempId = `temp_${Date.now()}`;
       commentsCache = [...commentsCache, { id: tempId, name, message, localDate: new Date() }];
-      renderCommentsBox(commentBox, commentsCache);
+      renderCommentsBox(commentBox, commentsCache, entry.id);
       form.reset();
 
       await addDoc(commentsCol, {
@@ -205,7 +239,7 @@ function renderEntryCard(entry, initialComments) {
     } catch (err) {
       console.error("コメント投稿エラー:", err);
       commentsCache = commentsCache.filter((c) => c.id !== tempId);
-      renderCommentsBox(commentBox, commentsCache);
+      renderCommentsBox(commentBox, commentsCache, entry_id);
       alert("コメントの投稿に失敗しました。");
     } finally {
       submitBtn.disabled = false;
