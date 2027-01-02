@@ -11,7 +11,7 @@ const firebaseConfig = {
   authDomain: "murumoya-dual-poster.firebaseapp.com",
   projectId: "murumoya-dual-poster",
 };
-const FUNCTIONS_BASE = "https://asia-northeast1-YOUR_PROJECT.cloudfunctions.net";
+const FUNCTIONS_BASE = "https://asia-northeast1-murumoya-dual-poster.cloudfunctions.net";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
