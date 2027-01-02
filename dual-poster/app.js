@@ -23,8 +23,13 @@ const getPreviewGrid = () => document.getElementById("previewGrid");
 let selectedFiles = [];
 
 const showStatus = (msg) => {
-  statusEl.classList.remove("hidden");
-  statusEl.textContent = msg;
+  const el = getStatusEl();
+  if (!el) {
+    console.log(msg);
+    return;
+  }
+  el.classList.remove("hidden");
+  el.textContent = msg;
 };
 
 $("themeSelect").addEventListener("change", (e) => {
