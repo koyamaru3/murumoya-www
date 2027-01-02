@@ -191,7 +191,7 @@ body {
     border-style: none;
 }
 
-input[type=text] {
+textarea {
     width: 100%;
 	font-size:120%;
 	padding:5px;
@@ -199,20 +199,23 @@ input[type=text] {
     color: #35a63e;
 }
 
-input[type=text]:focus {
-    background-color: #FEFCB4;
-    outline: none;
-    border: 1px solid #ff0000;
-}
-
-input[type=password] {
+input[type=text],
+input[type=password],
+input[type=date],
+input[type=time],
+input[type=number] {
     width: 100%;
 	font-size:120%;
 	padding:5px;
     margin-bottom: 12px;
     color: #35a63e;
 }
-input[type=password]:focus {
+
+input[type=text]:focus,
+input[type=password]:focus,
+input[type=date]:focus,
+input[type=time]:focus,
+input[type=number]:focus {
     background-color: #FEFCB4;
     outline: none;
     border: 1px solid #ff0000;
