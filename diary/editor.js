@@ -23,6 +23,24 @@ const fitSize = document.getElementById("fitSize");
 const fitEnabled = document.getElementById("fitEnabled");
 const imageFileInput = document.getElementById("imageFile");
 const previewArea = document.getElementById("previewArea");
+const btnPickFile = document.getElementById("btnPickFile");
+const btnPickPhoto = document.getElementById("btnPickPhoto");
+const selectedFileName = document.getElementById("selectedFileName");
+
+btnPickFile?.addEventListener("click", () => {
+  imageFileInput.removeAttribute("capture");
+  imageFileInput.click();
+});
+
+btnPickPhoto?.addEventListener("click", () => {
+  imageFileInput.removeAttribute("capture");
+  imageFileInput.click();
+});
+
+imageFileInput.addEventListener("change", () => {
+  const file = imageFileInput.files?.[0];
+  selectedFileName.textContent = file ? file.name : "未選択";
+});
 
 let existingImageUrl = "";
 let existingImagePath = "";
