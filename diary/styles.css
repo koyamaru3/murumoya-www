@@ -127,20 +127,6 @@ body {
   cursor: pointer;
 }
 
-.archiveBox {
-  max-width: 720px;
-  margin: 24px auto 0;
-  background: #fee9d1;
-  padding: 12px;
-  border: 1px solid #f4b783;
-}
-
-.oldLog {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-}
-
 .previewBox {
   border: 2px dashed #f4b783;
   background: #fffdf9;

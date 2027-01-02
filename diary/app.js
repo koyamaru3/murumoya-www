@@ -239,7 +239,7 @@ function renderEntryCard(entry, initialComments) {
     } catch (err) {
       console.error("コメント投稿エラー:", err);
       commentsCache = commentsCache.filter((c) => c.id !== tempId);
-      renderCommentsBox(commentBox, commentsCache, entry_id);
+      renderCommentsBox(commentBox, commentsCache, entry.id);
       alert("コメントの投稿に失敗しました。");
     } finally {
       submitBtn.disabled = false;
