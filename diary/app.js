@@ -328,11 +328,48 @@ async function loadArchiveIndex() {
   }
 }
 
-btnLogin.addEventListener("click", async () => {
-  const email = prompt("管理者メールアドレス");
-  const password = prompt("パスワード");
+const loginModal = document.getElementById("loginModal");
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const btnLoginCancel = document.getElementById("btnLoginCancel");
+
+btnLogin.addEventListener("click", () => {
+  loginError.style.display = "none";
+  loginError.textContent = "";
+  loginPassword.value = "";
+  if (typeof loginModal.showModal === "function") {
+    loginModal.showModal();
+    loginEmail.focus();
+  } else {
+    alert("お使いのブラウザはモーダル表示に未対応です。");
+  }
+});
+
+btnLoginCancel.addEventListener("click", () => {
+  loginPassword.value = "";
+  loginModal.close();
+});
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  loginError.style.display = "none";
+
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
   if (!email || !password) return;
-  await signInWithEmailAndPassword(auth, email, password);
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    loginPassword.value = "";
+    loginModal.close();
+  } catch (err) {
+    console.error("ログインエラー:", err);
+    loginError.textContent = "メールアドレスまたはパスワードが正しくありません。";
+    loginError.style.display = "block";
+    loginPassword.select();
+  }
 });
 
 btnLogout.addEventListener("click", () => signOut(auth));

@@ -337,3 +337,16 @@ position: relative;
 		1px -2px 0px rgba(191,177,151,1),
 		inset 0px 0px 5px rgba(255,255,255,0.6);
 }
+
+.loginDialog {
+  border: 2px solid #f4b783;
+  background: #fff7e6;
+  color: #641900;
+  padding: 12px;
+  width: min(360px, 92vw);
+  border-radius: 4px;
+}
+
+.loginDialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
