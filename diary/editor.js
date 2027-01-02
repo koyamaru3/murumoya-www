@@ -23,16 +23,10 @@ const fitSize = document.getElementById("fitSize");
 const fitEnabled = document.getElementById("fitEnabled");
 const imageFileInput = document.getElementById("imageFile");
 const previewArea = document.getElementById("previewArea");
-const btnPickFile = document.getElementById("btnPickFile");
-const btnPickPhoto = document.getElementById("btnPickPhoto");
+const btnPickImage = document.getElementById("btnPickImage");
 const selectedFileName = document.getElementById("selectedFileName");
 
-btnPickFile?.addEventListener("click", () => {
-  imageFileInput.removeAttribute("capture");
-  imageFileInput.click();
-});
-
-btnPickPhoto?.addEventListener("click", () => {
+btnPickImage?.addEventListener("click", () => {
   imageFileInput.removeAttribute("capture");
   imageFileInput.click();
 });
