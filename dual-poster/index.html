@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dual Poster (X & Bluesky)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="row" style="justify-content: space-between;">
+      <h1>X &amp; Bluesky 投稿</h1>
+      <select id="themeSelect" aria-label="テーマ切替">
+        <option value="dark">Dark</option>
+        <option value="paper">Paper</option>
+      </select>
+    </header>
+
+    <!-- ログイン画面 -->
+    <section id="authSection">
+      <p>管理者ログインが必要です。</p>
+      <input id="email" type="email" placeholder="管理者メール" autocomplete="username" />
+      <div style="height:8px"></div>
+      <input id="password" type="password" placeholder="パスワード" autocomplete="current-password" />
+      <div style="height:12px"></div>
+      <button id="loginBtn" type="button">ログイン</button>
+    </section>
+
+    <!-- 投稿フォーム -->
+    <section id="postSection" class="hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <span id="userLabel"></span>
+        <button id="logoutBtn" type="button">ログアウト</button>
+      </div>
+
+      <textarea id="postText" rows="5" placeholder="本文（例: #mytag テスト投稿）"></textarea>
+      <div style="height:12px"></div>
+
+      <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+      <div style="height:12px"></div>
+
+      <div class="row">
+        <label><input type="checkbox" id="toX" checked /> Xへ投稿</label>
+        <label><input type="checkbox" id="toBsky" checked /> Blueskyへ投稿</label>
+        <label><input type="checkbox" id="stripTagOnBsky" /> Blueskyでは指定タグを除去</label>
+      </div>
+
+      <div style="height:16px"></div>
+      <button id="submitBtn" type="button">同時投稿する</button>
+    </section>
+
+    <pre id="status" class="status"></pre>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
