@@ -17,8 +17,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const $ = (id) => document.getElementById(id);
-const statusEl = $("status");
-const previewGrid = $("previewGrid");
+const getStatusEl = () => document.getElementById("status");
+const getPreviewGrid = () => document.getElementById("previewGrid");
+
 let selectedFiles = [];
 
 const showStatus = (msg) => {
@@ -36,6 +37,8 @@ $("postText").addEventListener("input", (e) => {
 
 $("images").addEventListener("change", (e) => {
   selectedFiles = Array.from(e.target.files || []).slice(0, 4);
+  const previewGrid = getPreviewGrid();
+  if (!previewGrid) return;
   previewGrid.innerHTML = "";
   selectedFiles.forEach((file, idx) => {
     const item = document.createElement("div");
@@ -108,7 +111,10 @@ $("submitBtn").addEventListener("click", async () => {
   showStatus("投稿中...");
 
   try {
-    const altInputs = Array.from(previewGrid.querySelectorAll("input[type='text']"));
+    const previewGrid = getPreviewGrid();
+    const altInputs = previewGrid
+      ? Array.from(previewGrid.querySelectorAll("input[type='text']"))
+      : [];
     const images = await Promise.all(
       selectedFiles.map(async (f, idx) => ({
         name: f.name,
